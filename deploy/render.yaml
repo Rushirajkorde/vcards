@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: vcards-web
+    env: docker
+    plan: starter
+    dockerfilePath: ./Dockerfile
+    registryCredential:
+      provider: github
+    image:
+      repo: ghcr.io/YOUR_GITHUB_USERNAME/vcards
+      tag: latest
+    envVars:
+      - key: APP_ENV
+        value: production
+      - key: APP_DEBUG
+        value: 'false'
+      - key: APP_KEY
+        fromSecret: APP_KEY
+      - key: DB_CONNECTION
+        value: pgsql
+      - key: DB_HOST
+        fromSecret: DB_HOST
+      - key: DB_PORT
+        value: '5432'
+      - key: DB_DATABASE
+        fromSecret: DB_DATABASE
+      - key: DB_USERNAME
+        fromSecret: DB_USERNAME
+      - key: DB_PASSWORD
+        fromSecret: DB_PASSWORD
+    secrets:
+      - name: APP_KEY
+      - name: DB_HOST
+      - name: DB_DATABASE
+      - name: DB_USERNAME
+      - name: DB_PASSWORD
+
+databases:
+  - name: vcards-db
+    engine: postgresql
+    version: "14"
+
+notes: |
+  Replace YOUR_GITHUB_USERNAME with your actual GitHub username.
+  Add secrets via the Render dashboard Environment Variables section.
+  See DEPLOY_RENDER.md for step-by-step instructions.

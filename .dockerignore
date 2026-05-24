@@ -1,0 +1,9 @@
+vendor
+node_modules
+.env
+.env.*
+.git
+storage/*
+.idea
+.vscode
+docker-compose.override.yml
