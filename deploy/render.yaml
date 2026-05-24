@@ -7,7 +7,7 @@ services:
     registryCredential:
       provider: github
     image:
-      repo: ghcr.io/YOUR_GITHUB_USERNAME/vcards
+      repo: ghcr.io/Rushirajkorde/vcards
       tag: latest
     envVars:
       - key: APP_ENV
@@ -16,6 +16,8 @@ services:
         value: 'false'
       - key: APP_KEY
         fromSecret: APP_KEY
+      - key: APP_URL
+        fromSecret: APP_URL
       - key: DB_CONNECTION
         value: pgsql
       - key: DB_HOST
@@ -30,6 +32,7 @@ services:
         fromSecret: DB_PASSWORD
     secrets:
       - name: APP_KEY
+      - name: APP_URL
       - name: DB_HOST
       - name: DB_DATABASE
       - name: DB_USERNAME
@@ -41,6 +44,6 @@ databases:
     version: "14"
 
 notes: |
-  Replace YOUR_GITHUB_USERNAME with your actual GitHub username.
-  Add secrets via the Render dashboard Environment Variables section.
-  See DEPLOY_RENDER.md for step-by-step instructions.
+  Update the APP_URL secret with your Render domain after service is created.
+  Example: https://vcards-web.onrender.com
+  Add all secrets via the Render dashboard Environment Variables section.
