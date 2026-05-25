@@ -148,14 +148,71 @@ MAIL_FROM_ADDRESS=hello@codeviharapp.com
 
 ---
 
+## Deploy to Railway (Alternative)
+
+This Laravel app can also deploy on Railway using the existing `Dockerfile`.
+
+### Step A: Push code to GitHub
+1. Ensure the repository is pushed to `github.com/Rushirajkorde/vcards`.
+2. Railway will import the repo from GitHub.
+
+### Step B: Create a Railway project
+1. Go to https://railway.app
+2. Sign in with GitHub and authorize Railway access to your repository.
+3. Click **New Project** → **Deploy from GitHub Repo**.
+4. Select `Rushirajkorde/vcards`.
+
+### Step C: Configure the Docker build
+1. Railway should detect the `Dockerfile` in the repo root.
+2. If it asks, set the build command to use the Dockerfile and the start command should remain default for Docker.
+
+### Step D: Add a PostgreSQL plugin
+1. In Railway, add a new plugin: **PostgreSQL**.
+2. Railway creates the database and provides connection variables.
+
+### Step E: Set environment variables
+Add these env vars inside Railway project settings:
+
+```
+APP_ENV=production
+APP_DEBUG=false
+APP_KEY=base64:REPLACE_WITH_YOUR_KEY
+APP_URL=https://<your-railway-domain>
+DB_CONNECTION=pgsql
+DB_HOST=<railway-postgres-host>
+DB_PORT=<railway-postgres-port>
+DB_DATABASE=<railway-postgres-database>
+DB_USERNAME=<railway-postgres-username>
+DB_PASSWORD=<railway-postgres-password>
+REDIS_HOST=127.0.0.1
+MAIL_MAILER=log
+MAIL_FROM_ADDRESS=hello@codeviharapp.com
+```
+
+### Step F: Deploy and run migrations
+1. Deploy the Railway project.
+2. Open Railway's **Shell** or **Run** terminal.
+3. Run:
+   ```bash
+   php artisan config:cache
+   php artisan migrate --force
+   php artisan storage:link
+   ```
+
+### Step G: Verify the live URL
+1. Railway will provide a URL such as `https://<project>.railway.app`.
+2. Open the URL and verify the app loads.
+
+---
+
 ## Live Link (after deployment)
 
 ```
-https://codeviharapp.onrender.com
+https://<your-railway-project>.railway.app
 ```
 
 Or if you add a custom domain:
 
 ```
-https://codeviharapp.com
+https://<your-custom-domain>
 ```
