@@ -1,8 +1,10 @@
-FROM php:8.1-fpm
+FROM php:8.1-apache
 
-# ── System dependencies ────────────────────────────────────────────────────────
+# ── Enable Apache mod_rewrite (required for Laravel routing) ───────────────────
+RUN a2enmod rewrite
+
+# ── System dependencies & PHP extension libs ───────────────────────────────────
 RUN apt-get update && apt-get install -y \
-        nginx \
         git \
         curl \
         zip \
@@ -27,7 +29,7 @@ RUN apt-get update && apt-get install -y \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
 
-# ── Node.js & npm (LTS) ────────────────────────────────────────────────────────
+# ── Node.js 18 LTS ─────────────────────────────────────────────────────────────
 RUN curl -fsSL https://deb.nodesource.com/setup_18.x | bash - \
     && apt-get install -y nodejs \
     && apt-get clean \
@@ -51,14 +53,19 @@ RUN npm install && npm run production
 # ── Laravel bootstrap ──────────────────────────────────────────────────────────
 RUN php artisan storage:link || true
 
+# ── Apache: point DocumentRoot at Laravel's public directory ───────────────────
+RUN sed -i 's|DocumentRoot /var/www/html|DocumentRoot /var/www/html/public|g' \
+        /etc/apache2/sites-available/000-default.conf \
+    && sed -i 's|<Directory /var/www/>|<Directory /var/www/html/public/>|g' \
+        /etc/apache2/apache2.conf \
+    && sed -i 's|AllowOverride None|AllowOverride All|g' \
+        /etc/apache2/apache2.conf
+
+# ── Permissions ────────────────────────────────────────────────────────────────
 RUN chown -R www-data:www-data /var/www/html \
     && chmod -R 775 /var/www/html/storage /var/www/html/bootstrap/cache
 
-# ── Nginx configuration (template — PORT injected at runtime) ──────────────────
-COPY docker/nginx/default.conf /etc/nginx/sites-available/default.template
-RUN rm -f /etc/nginx/sites-enabled/default
-
-# ── Entrypoint ─────────────────────────────────────────────────────────────────
+# ── Entrypoint: inject $PORT into Apache config at runtime ─────────────────────
 COPY docker/entrypoint.sh /entrypoint.sh
 RUN chmod +x /entrypoint.sh
 
